@@ -34,7 +34,7 @@ fetch(url)
     })
 
 
-const boton = document.querySelector('input[type="submit"]');
+const boton = document.querySelector('input');
 
 boton.addEventListener("click", (event) => {
     event.preventDefault();
@@ -48,9 +48,79 @@ boton.addEventListener("click", (event) => {
         const urlConsulta = `https://api.coingecko.com/api/v3/coins/markets?vs_currency=${desplegable.value.toLowerCase()}&ids=${desplegableCripto.value}`;
 
         fetch(urlConsulta)
-            .then(respuesta => respuesta.json())
+            .then(respuesta => {
+                if (!respuesta.ok) {
+                    throw new Error(`Error HTTP: ${respuesta.status}`);
+                }
+                return respuesta.json();
+            })
             .then(datos => {
+                const formatoMoneda = new Intl.NumberFormat("es-ES", {
+                    style: "currency",
+                    currency: desplegable.value
+                });
 
+                const resultado = document.querySelector("#resultado")
+                resultado.innerHTML = ""
+
+                //El precio es:
+                const titulo = document.createElement("h2")
+                titulo.textContent = "El precio es: "
+
+                const precio = document.createElement("strong");
+                precio.textContent = formatoMoneda.format(datos[0].current_price);
+
+                titulo.appendChild(precio)
+
+                //Precio mas alto del dia
+                const textoMasAlto = document.createElement("p")
+                textoMasAlto.textContent = "Precio mas alto del dia: "
+
+                const precioMasAlto = document.createElement("strong");
+                precioMasAlto.textContent = formatoMoneda.format(datos[0].high_24h);
+
+                textoMasAlto.appendChild(precioMasAlto)
+
+
+                //Precio mas bajo 
+                const textoMasBajo = document.createElement("p")
+                textoMasBajo.textContent = "Precio mas bajo del dia: "
+
+                const precioMasBajo = document.createElement("strong");
+                precioMasBajo.textContent = formatoMoneda.format(datos[0].low_24h);
+
+                textoMasBajo.appendChild(precioMasBajo)
+
+
+                //Variacion ultimas 24 horas
+                const textoVariacion = document.createElement("p")
+                textoVariacion.textContent = "Variacion ultimas 24 horas: "
+
+                const precioVariacion = document.createElement("strong");
+                precioVariacion.textContent = formatoMoneda.format(datos[0].price_change_percentage_24h);
+
+                textoVariacion.appendChild(precioVariacion)
+
+                //Ultima actualizacion
+
+                const textoUltimaActualizacion = document.createElement("p")
+                textoUltimaActualizacion.textContent = "Ultima actualizacion: "
+
+                const precioUltimaActualizacion = document.createElement("strong");
+                precioUltimaActualizacion.textContent = datos[0].last_updated;
+                textoUltimaActualizacion.appendChild(precioUltimaActualizacion)
+
+
+                resultado.appendChild(titulo)
+                resultado.appendChild(textoMasAlto)
+                resultado.appendChild(textoMasBajo)
+                resultado.appendChild(textoVariacion)
+                resultado.appendChild(textoUltimaActualizacion)
+
+            })
+            .catch(error => {
+                console.log(`Error al consultar la criptomoneda: ${error}`);
+                mostrarError("No se han podido obtener los datos");
             })
     }
 
