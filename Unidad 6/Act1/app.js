@@ -47,6 +47,21 @@ boton.addEventListener("click", (event) => {
     } else {
         const urlConsulta = `https://api.coingecko.com/api/v3/coins/markets?vs_currency=${desplegable.value.toLowerCase()}&ids=${desplegableCripto.value}`;
 
+        const resultado = document.querySelector("#resultado");
+
+        resultado.innerHTML = "";
+
+        const spinner = document.createElement("div");
+        spinner.classList.add("sk-chase");
+
+        for (let i = 0; i < 6; i++) {
+            const punto = document.createElement("div");
+            punto.classList.add("sk-chase-dot");
+            spinner.appendChild(punto);
+        }
+
+        resultado.appendChild(spinner);
+        
         fetch(urlConsulta)
             .then(respuesta => {
                 if (!respuesta.ok) {
